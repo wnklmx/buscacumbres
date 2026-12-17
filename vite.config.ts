@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-const repo = process.env.REPO_NAME ?? 'mountain-peak-finder';
+const repo = process.env.REPO_NAME ?? 'buscacumbres';
 
 export default defineConfig(({ command }) => ({
   base: command === 'build' ? `/${repo}/` : '/',

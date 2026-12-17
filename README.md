@@ -4,7 +4,7 @@ A web app that tells you which mountain peaks you are looking at.
 It is a static site: no backend, no accounts, no API keys, no developer account.
 Install it from the browser like an app and it keeps working offline.
 
-**Live:** https://wnklmx.github.io/mountain-peak-finder/
+**Live:** https://wnklmx.github.io/buscacumbres/
 
 ![Aim view](docs/aim.jpg)
 
