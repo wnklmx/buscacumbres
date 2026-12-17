@@ -4,6 +4,7 @@ import MapView from './components/MapView';
 import Panorama, { type PanoramaProps } from './components/Panorama';
 import PeakList from './components/PeakList';
 import SettingsSheet from './components/SettingsSheet';
+import { isAimStyle } from './aim';
 import { bestViewBearing, insideRegion, loadData, rankPeaks, type Peak, type RegionMeta } from './data';
 import { formatElevation, normalize360, type PeakView } from './geo';
 import { DEMO_SITES, loadSettings, saveSettings, type Settings, type Viewpoint } from './settings';
@@ -43,17 +44,22 @@ function parseStand(raw: string | null): Viewpoint | null {
 const standParam = parseStand(params.get('stand'));
 const headingParam = params.get('heading') != null ? Number(params.get('heading')) : NaN;
 const initialHeading = Number.isFinite(headingParam) ? normalize360(headingParam) : 35;
+const aimParam = params.get('aim');
 
 export default function App() {
   const [settings, setSettings] = useState<Settings>(() => {
     const base = loadSettings();
-    if (standParam) return { ...base, demo: true, demoViewpoint: standParam };
-    if (!forcedDemo) return base;
+    const withAim: Settings = isAimStyle(aimParam) ? { ...base, aimStyle: aimParam } : base;
+    if (standParam) return { ...withAim, demo: true, demoViewpoint: standParam };
+    if (!forcedDemo) return withAim;
     return {
-      ...base,
+      ...withAim,
       demo: true,
       demoViewpoint: null,
-      demoSite: forcedDemo !== '1' && DEMO_SITES.some((site) => site.id === forcedDemo) ? forcedDemo : base.demoSite
+      demoSite:
+        forcedDemo !== '1' && DEMO_SITES.some((site) => site.id === forcedDemo)
+          ? forcedDemo
+          : withAim.demoSite
     };
   });
   const [tab, setTab] = useState<Tab>(initialTab);
@@ -207,7 +213,9 @@ export default function App() {
     hidden,
     showHidden,
     onToggleHidden: () => setShowHidden((current) => !current),
-    onStandOn: standOnPeak
+    onStandOn: standOnPeak,
+    aimStyle: settings.aimStyle,
+    onAimStyleChange: (aimStyle) => patchSettings({ aimStyle })
   };
 
   return (

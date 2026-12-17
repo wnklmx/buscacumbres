@@ -32,6 +32,8 @@ export interface TerrainRequest {
   radiusKm: number;
   azimuthStep: number;
   peaks: PeakInput[];
+  /** Use the supplied eye altitude as-is instead of lifting it to the DEM surface. */
+  exactAltitude?: boolean;
 }
 
 export interface HorizonProfile {
@@ -295,7 +297,7 @@ self.onmessage = async (event: MessageEvent<TerrainRequest>) => {
   const count = Math.max(72, Math.round(360 / request.azimuthStep));
   const step = 360 / count;
 
-  const cuts = [3000, 12000, 40000, radiusM].filter((cut, index, all) => all.indexOf(cut) === index);
+  const cuts = [5000, 15000, 40000, radiusM].filter((cut, index, all) => all.indexOf(cut) === index);
 
   const profileNow = (altitude: number) => {
     const scanner = makeScanner({ lat, lon }, radiusM);
@@ -337,21 +339,27 @@ self.onmessage = async (event: MessageEvent<TerrainRequest>) => {
     return { step, angles: smooth(raw), distances, bands: rawBands.map(smooth), cuts };
   };
 
-  const groundElevation = (() => {
-    const size = TILE_SIZE * 2 ** 13;
-    const wx = ((lon + 180) / 360) * size;
-    const wy = mercatorTable(lat, 0.01)(lat) * size;
-    return samplePixel(13, wx, wy);
-  })();
-
-  // Never below the DEM surface: a GPS altitude a few metres low would
-  // otherwise let the ground you are standing on hide everything.
-  const candidate = Math.max(request.eye.alt ?? -1e9, (groundElevation ?? -1e9) + 1.6);
-  const alt = candidate < -1e8 ? 0 : candidate;
+  // The DEM at the eye is only known once the nearest zoom band is loaded, so
+  // the first partial profile and the final result are rebuilt after band 0.
+  const exactAlt = request.exactAltitude && request.eye.alt != null;
+  let groundElevation: number | null = null;
+  let alt = request.eye.alt ?? 0;
 
   for (let b = 0; b < bands.length; b++) {
     const band = bands[b];
     await Promise.all(band.tiles.map((ref) => loadTile(ref.z, ref.x, ref.y).then(tick)));
+    if (b === 0) {
+      const size = TILE_SIZE * 2 ** 13;
+      const wx = ((lon + 180) / 360) * size;
+      const wy = mercatorTable(lat, 0.01)(lat) * size;
+      groundElevation = samplePixel(13, wx, wy);
+      if (!exactAlt) {
+        // Never below the DEM surface: a GPS altitude a few metres low would
+        // otherwise let the ground you are standing on hide everything.
+        const candidate = Math.max(request.eye.alt ?? -1e9, (groundElevation ?? -1e9) + 1.6);
+        alt = candidate < -1e8 ? 0 : candidate;
+      }
+    }
     if (b === 0 || b === bands.length - 1 || b % 2 === 1) {
       post({ type: 'partial', requestId: request.requestId, horizon: profileNow(alt) });
     }

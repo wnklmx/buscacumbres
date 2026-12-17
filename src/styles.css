@@ -234,6 +234,140 @@ main {
   color: var(--accent);
 }
 
+/* ---------- aim style switcher ---------- */
+
+.aim-styles {
+  display: flex;
+  align-self: flex-start;
+  gap: 2px;
+  margin: 1px 0;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(9, 11, 24, 0.78);
+  pointer-events: auto;
+}
+
+.aim-style-btn {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  line-height: 1.5;
+  padding: 3px 11px;
+  border-radius: 999px;
+}
+
+.aim-style-btn.on {
+  background: linear-gradient(135deg, var(--violet-lift), var(--blue-lift));
+  color: #f4f0ff;
+  box-shadow: inset 0 0 0 1px rgba(177, 140, 240, 0.35);
+}
+
+/* ---------- spotter focus card ---------- */
+
+.spotter-card {
+  position: absolute;
+  top: 100px;
+  left: 12px;
+  max-width: min(430px, calc(100% - 24px));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 8px 12px 9px;
+  border-radius: 12px;
+  border: 1px solid rgba(177, 140, 240, 0.35);
+  background: rgba(12, 15, 32, 0.84);
+  backdrop-filter: blur(8px);
+  color: var(--text);
+  text-align: left;
+  pointer-events: auto;
+}
+
+.spotter-card:active {
+  border-color: var(--accent);
+}
+
+.spotter-kicker {
+  font-size: 9.5px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.spotter-name {
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.spotter-meta {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- reference photo overlay (dev tool) ---------- */
+
+.reference-view {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #05060c;
+  overflow: hidden;
+}
+
+.reference-stage {
+  position: relative;
+  flex: none;
+  max-width: 100vw;
+  max-height: 100dvh;
+}
+
+.reference-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+.reference-stage .panorama {
+  position: absolute;
+  inset: 0;
+  background: transparent;
+}
+
+.panorama-reference,
+.panorama-reference:active {
+  cursor: default;
+}
+
+.reference-status {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(8, 9, 20, 0.84);
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
 .panorama-meta {
   display: flex;
   gap: 6px;

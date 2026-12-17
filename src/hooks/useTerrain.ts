@@ -33,6 +33,11 @@ interface Options {
   altitude: number | null;
   radiusKm: number;
   peaks: PeakView[];
+  /**
+   * Use the supplied altitude as-is instead of lifting it to the DEM surface
+   * (photogrammetry overlays with a known eye altitude).
+   */
+  exactAltitude?: boolean;
   /** Degrees between horizon samples. 0.5° is smooth enough for a 90° view. */
   azimuthStep?: number;
   /**
@@ -47,7 +52,7 @@ interface Options {
  * Runs the DEM raymarch in a worker. Requests are keyed on a coarse position
  * so walking a hundred metres does not throw away a five megabyte download.
  */
-export function useTerrain({ enabled, eye, altitude, radiusKm, peaks, azimuthStep = 0.5, resetKey = '' }: Options): TerrainState {
+export function useTerrain({ enabled, eye, altitude, radiusKm, peaks, azimuthStep = 0.5, resetKey = '', exactAltitude = false }: Options): TerrainState {
   const [state, setState] = useState<TerrainState>(EMPTY);
   const workerRef = useRef<Worker | null>(null);
   const requestId = useRef(0);
@@ -129,7 +134,7 @@ export function useTerrain({ enabled, eye, altitude, radiusKm, peaks, azimuthSte
 
     // ~1.1 km of latitude, 25 m of height, and the peak set: a change in any
     // of them is worth a new skyline.
-    const key = [eye.lat.toFixed(2), eye.lon.toFixed(2), Math.round((altitude ?? 0) / 25), radiusKm, peaks.length, azimuthStep].join('|');
+    const key = [eye.lat.toFixed(2), eye.lon.toFixed(2), Math.round((altitude ?? 0) / 25), radiusKm, peaks.length, azimuthStep, exactAltitude ? 'exact' : 'ground'].join('|');
     if (key === lastKey.current) return;
     lastKey.current = key;
 
@@ -149,6 +154,7 @@ export function useTerrain({ enabled, eye, altitude, radiusKm, peaks, azimuthSte
       eye: { lat: eye.lat, lon: eye.lon, alt: altitude },
       radiusKm,
       azimuthStep,
+      exactAltitude,
       peaks: peaks.map((peak) => ({
         id: peak.id,
         lat: peak.lat,
@@ -159,7 +165,7 @@ export function useTerrain({ enabled, eye, altitude, radiusKm, peaks, azimuthSte
       }))
     };
     worker.postMessage(payload);
-  }, [enabled, eye?.lat, eye?.lon, altitude, radiusKm, peaks, azimuthStep, resetKey]);
+  }, [enabled, eye?.lat, eye?.lon, altitude, radiusKm, peaks, azimuthStep, resetKey, exactAltitude]);
 
   return state;
 }

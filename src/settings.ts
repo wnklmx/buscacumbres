@@ -1,3 +1,5 @@
+import { isAimStyle, type AimStyle } from './aim';
+
 export interface DemoSite {
   id: string;
   label: string;
@@ -41,6 +43,8 @@ export interface Settings {
   terrain: boolean;
   /** Horizontal field of view of the raw rear camera, in degrees. */
   cameraFov: number;
+  /** Which aim-view visualization to show (for field comparison). */
+  aimStyle: AimStyle;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -53,7 +57,8 @@ export const DEFAULT_SETTINGS: Settings = {
   tileLayer: 'topo',
   follow: true,
   terrain: true,
-  cameraFov: 66
+  cameraFov: 66,
+  aimStyle: 'natural'
 };
 
 const KEY = 'buscacumbres.settings.v1';
@@ -62,7 +67,10 @@ export function loadSettings(): Settings {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return { ...DEFAULT_SETTINGS };
-    return { ...DEFAULT_SETTINGS, ...(JSON.parse(raw) as Partial<Settings>) };
+    const stored = JSON.parse(raw) as Partial<Settings>;
+    const merged = { ...DEFAULT_SETTINGS, ...stored };
+    if (!isAimStyle(merged.aimStyle)) merged.aimStyle = DEFAULT_SETTINGS.aimStyle;
+    return merged;
   } catch {
     return { ...DEFAULT_SETTINGS };
   }

@@ -11,8 +11,11 @@ Install it from the browser like an app and it keeps working offline.
 ## What it does today (Phase 1)
 
 - **Aim** – a 90° panorama of every peak around you, placed at its true bearing and
-  elevation angle, with drag-to-look and compass lock. Labels never overlap; summits
-  without a label stay as faint, tappable dots.
+  elevation angle, with drag-to-look and compass lock. Pick one of three switchable
+  visualizations — **Pins**, **Natural** (default) or **Spotter** — in the Aim header (the choice is
+  saved; `?aim=natural` opens with that style selected). Labels never overlap; summits without
+  a label stay as faint, tappable dots. See [docs/aim-approaches.md](docs/aim-approaches.md)
+  for the field study, reference-photo overlays and trade-offs.
 - **Terrain skyline** – one real DEM silhouette, its ridge line fading with distance, with
   **ridge occlusion**: peaks behind a ridge are hidden (tap the `hidden` count to reveal
   them as hollow rings).
@@ -90,10 +93,11 @@ a summit you stand on contributes its own height); a manual override lives in se
 A Web Worker ray-marches the horizon in 0.5° steps, using AWS Terrain Tiles (Terrarium
 PNG heightmaps) at zoom levels 13 down to 9 as the distance grows. Rays are corrected for
 the same curvature and refraction as the peaks, and each ray keeps the maximum angle it
-sees over four distance cuts (3, 12, 40 and 120 km). The panorama fills the full horizon
-once and tints its ridge line towards the sky as the generating ridge gets farther away;
-over the camera, where a fill would hide the video, the four cuts are drawn as layered
-outlines instead.
+sees over four distance cuts (5, 15, 40 and 120 km). The panorama fills the full horizon
+once: Pins tints its ridge line towards the sky as the generating ridge gets farther away,
+Natural paints the four cuts as layered ridges from light and distant to dark and near, and
+Spotter draws a single clean contour. Over the camera the cuts are drawn as outlines instead
+of fills so the video stays visible.
 
 A peak is drawn only if its own elevation angle clears the ridge profile just in front of
 it. The test skips the first 200 m and tolerates 14 m of canopy/DSM bias with a 0.3° floor,

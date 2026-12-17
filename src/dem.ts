@@ -80,8 +80,10 @@ export interface Band {
 
 export const BANDS: Band[] = [
   { from: 0, to: 2500, z: 13, step: 18 },
-  { from: 2500, to: 9000, z: 12, step: 40 },
-  { from: 9000, to: 30000, z: 11, step: 110 },
+  // z12 now reaches 16 km: at 10 km a z11 pixel is ~53 m and a 110 m ray step
+  // misses narrow summits such as the Matterhorn entirely.
+  { from: 2500, to: 16000, z: 12, step: 40 },
+  { from: 16000, to: 30000, z: 11, step: 110 },
   { from: 30000, to: 90000, z: 10, step: 300 },
   { from: 90000, to: 220000, z: 9, step: 800 }
 ];
