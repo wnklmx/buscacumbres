@@ -65,8 +65,11 @@ Both scripts read a bounding box from env vars and write `peaks.geojson` + `meta
 WEST=6 SOUTH=45 EAST=10 NORTH=48 REGION_NAME="Switzerland" npm run data:peaks-geonames
 ```
 
-The committed extract covers the Alps (`5.5 E – 16.5 E`, `43.5 N – 48.2 N`, 23k peaks,
-3 MB). Outside it, the app still runs but coverage is thin — regenerate for your region.
+The committed extract covers the Alps and all of Germany (`5.5 E – 16.5 E`, `43.5 N – 55.1 N`,
+46k peaks, 5.9 MB). The Germany box adds the uplands north of the Alps (Harz, Erzgebirge,
+Thüringer Wald, Sauerland, Eifel and so on); a country filter keeps French and Austrian
+peaks outside the Alps out of it. Outside this coverage, the app still runs but coverage
+is thin — regenerate for your region.
 
 ## How the angles work
 

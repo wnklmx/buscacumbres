@@ -7,6 +7,12 @@
  * in fetch-peaks.mjs gives richer names but the public endpoint is often busy.
  *
  *   COUNTRIES=AT,CH,DE,IT,FR,SI npm run data:peaks-geonames
+ *
+ * By default it extracts the Alps plus all of Germany (so the German uplands
+ * north of the Alps are included). Set WEST/SOUTH/EAST/NORTH to extract one
+ * custom box instead:
+ *
+ *   WEST=6 SOUTH=45 EAST=10 NORTH=48 REGION_NAME="Switzerland" npm run data:peaks-geonames
  */
 import { createReadStream, createWriteStream, existsSync, mkdirSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
@@ -20,15 +26,49 @@ import { createInterface } from 'node:readline';
 const here = dirname(fileURLToPath(import.meta.url));
 const outDir = resolve(here, '../public/data');
 
+const countries = (process.env.COUNTRIES ?? 'AT,CH,DE,IT,FR,SI,LI').split(',').map((c) => c.trim());
+const customBox = ['WEST', 'SOUTH', 'EAST', 'NORTH'].some((key) => process.env[key] !== undefined);
+
+// Default coverage is the Alps plus the whole of Germany. The country filter
+// keeps the Germany box from pulling in French or Austrian peaks inside it.
+const regions = customBox
+  ? [
+      {
+        name: process.env.REGION_NAME ?? 'Custom',
+        west: Number(process.env.WEST ?? 5.5),
+        south: Number(process.env.SOUTH ?? 43.5),
+        east: Number(process.env.EAST ?? 16.5),
+        north: Number(process.env.NORTH ?? 48.2),
+        countries: new Set(countries)
+      }
+    ]
+  : [
+      {
+        name: 'Alps',
+        west: 5.5,
+        south: 43.5,
+        east: 16.5,
+        north: 48.2,
+        countries: new Set(['AT', 'CH', 'DE', 'IT', 'FR', 'SI', 'LI'])
+      },
+      {
+        name: 'Germany',
+        west: 5.5,
+        south: 47.2,
+        east: 15.1,
+        north: 55.1,
+        countries: new Set(['DE'])
+      }
+    ];
+
 const region = {
-  name: process.env.REGION_NAME ?? 'Alps',
-  west: Number(process.env.WEST ?? 5.5),
-  south: Number(process.env.SOUTH ?? 43.5),
-  east: Number(process.env.EAST ?? 16.5),
-  north: Number(process.env.NORTH ?? 48.2)
+  name: process.env.REGION_NAME ?? (customBox ? regions[0].name : 'Alps & Germany'),
+  west: Math.min(...regions.map((r) => r.west)),
+  south: Math.min(...regions.map((r) => r.south)),
+  east: Math.max(...regions.map((r) => r.east)),
+  north: Math.max(...regions.map((r) => r.north))
 };
 
-const countries = (process.env.COUNTRIES ?? 'AT,CH,DE,IT,FR,SI,LI').split(',').map((c) => c.trim());
 const KEEP_CODES = new Set(['PK', 'MT', 'MTS', 'HLL', 'RDGE', 'SPUR']);
 const BASE = 'https://download.geonames.org/export/dump';
 
@@ -41,8 +81,15 @@ async function download(country, dir) {
   return join(dir, `${country}.txt`);
 }
 
-function inRegion(lat, lon) {
-  return lat >= region.south && lat <= region.north && lon >= region.west && lon <= region.east;
+function inRegion(country, lat, lon) {
+  return regions.some(
+    (r) =>
+      r.countries.has(country) &&
+      lat >= r.south &&
+      lat <= r.north &&
+      lon >= r.west &&
+      lon <= r.east
+  );
 }
 
 async function main() {
@@ -71,7 +118,7 @@ async function main() {
         if (cols[6] !== 'T' || !KEEP_CODES.has(cols[7])) continue;
         const lat = Number(cols[4]);
         const lon = Number(cols[5]);
-        if (!Number.isFinite(lat) || !Number.isFinite(lon) || !inRegion(lat, lon)) {
+        if (!Number.isFinite(lat) || !Number.isFinite(lon) || !inRegion(country, lat, lon)) {
           outside++;
           continue;
         }
